@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#04060c">
-<title>Spatial Agent Studio · WebGPU — Web of Worlds arena (v10.9)</title>
+<title>Spatial Agent Studio · WebGPU — Web of Worlds arena (v11.0 · show)</title>
 <meta name="claude:search" content="A full-screen WebGPU stadium where an on-device agent edits an X3D 4.0 document, with physics, crowd, light show and a portal tour through X3D worlds. Its shader atlas shows the exact compile route this browser takes (WGSL through Tint, Naga or WebKit, or GLSL through ANGLE), and version 10 adds a live shader lab: type a WGSL or GLSL function, the browser compiler checks it with errors by line, and it plays on the jumbotron and a sky dome. Also frame pacing, pipeline warm-up and a GPU bandwidth sweep. Like a compiler explorer inside a broadcast control room.">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.webgpu.js","three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.webgpu.js","three/tsl":"https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.tsl.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -247,7 +247,7 @@ table.sw td b{color:var(--ac)}
 <header class="chrome mast">
  <div><div class="brand"><i></i>SPATIAL AGENT STUDIO</div><div class="sub">Edge-first agents · X3D 4.0 × WebGPU × WebNN × WebRTC × WASM × Web Audio · v10 shader lab</div></div>
  <div class="right"><div class="caps" id="caps"></div>
-  <div class="tools"><button class="ib" id="undo" disabled title="Undo (Ctrl+Z)">Undo</button><button class="ib" id="docBtn" title="X3D document, cost lab and notes (D)">X3D &amp; costs <kbd>D</kbd></button><button class="ib" id="tourBtn" title="Tour: fly through a portal into a new X3D world every 5–8 s (T)" aria-pressed="false">Tour <kbd>T</kbd></button><button class="ib" id="atlasBtn" title="Shader atlas and lab: write WGSL for the jumbotron, see this browser's compile route, X-ray, compute sweep (S)"><b class="new">Shaders</b> <kbd>S</kbd></button><button class="ib" id="fxBtn" title="Post FX rack (F cycles, Shift+F back)">FX <b id="fxName">Film</b> <kbd>F</kbd></button><button class="ib" id="crowdBtn" title="Crowd: HAnim humanoids, classic or off (Z)" aria-pressed="true">Crowd <b>HAnim</b> <kbd>Z</kbd></button><button class="ib" id="hide" title="UI: full, cinema, clean feed (H)">Hide <kbd>H</kbd></button><button class="ib" id="keysBtn" title="Keyboard shortcuts (?)">Keys <kbd>?</kbd></button></div></div>
+  <div class="tools"><button class="ib" id="undo" disabled title="Undo (Ctrl+Z)">Undo</button><button class="ib" id="docBtn" title="X3D document, cost lab and notes (D)">X3D &amp; costs <kbd>D</kbd></button><button class="ib" id="tourBtn" title="Tour: fly through a portal into a new X3D world every 5–8 s (T)" aria-pressed="false">Tour <kbd>T</kbd></button><button class="ib" id="atlasBtn" title="Shader atlas and lab: write WGSL for the jumbotron, see this browser's compile route, X-ray, compute sweep (S)"><b class="new">Shaders</b> <kbd>S</kbd></button><button class="ib" id="fxBtn" title="Post FX rack (F cycles, Shift+F back)">FX <b id="fxName">Film</b> <kbd>F</kbd></button><button class="ib" id="showBtn" title="Flames, lasers and drones (Shift+4)"><b>SHOW</b></button><button class="ib" id="crowdBtn" title="Crowd: HAnim humanoids, classic or off (Z)" aria-pressed="true">Crowd <b>HAnim</b> <kbd>Z</kbd></button><button class="ib" id="hide" title="UI: full, cinema, clean feed (H)">Hide <kbd>H</kbd></button><button class="ib" id="keysBtn" title="Keyboard shortcuts (?)">Keys <kbd>?</kbd></button></div></div>
 </header>
 
 <aside class="chrome panel glass l" id="pLeft">
@@ -727,6 +727,9 @@ const LINES={/* v10.5: the announcer has had four espressos and no supervision *
  vortex:['A vortex opens! Hold on to your crates, your children and your X3D documents!','The floor is now a blender! Not the 3D software, the kitchen one!'],
  wrecking:['Here comes the wrecking ball! Somebody\'s frame budget is about to be demolished!','Swing away! That ball has no respect for property or polygons!'],
  wave:['Here comes the wave! Thirty-two nations standing up at once, and not one of them scheduled a meeting about it!','THE WAVE! Twenty-three hundred humanoids, zero coordination overhead!','Everybody up! Even the HAnim joints are doing cardio!'],
+ flames:['FLAME CANNONS! The fire marshal has left the chat!','Fire! Actual fire! Indoors! In a browser!'],
+ lasers:['LASERS! Sixteen beams, zero eye protection budget!','Laser show! Every photon in this arena is now on payroll!'],
+ drones:['Drones in the air! One hundred and eighty of them, and not one has a pilot licence!','Look up! The drones are spelling something. It is the file format! Of course it is!'],
  end:['That is the buzzer! Final score: Edge {E}, Cloud {C}. Somebody\'s GPU is going home in tears!','Round over! Edge {E}, Cloud {C}. The losing model will now be fine-tuned against its will!'],
  start:['Round {R}! Ninety seconds! No timeouts, no retries, no mercy!','Round {R} is live! May your frame times be low and your ping be lower!','Round {R}! Hide your crates, hide your cones, the physics is out for blood!']};
 const line=(k,v={})=>{const L=LINES[k];if(!L)return'';return L[Math.random()*L.length|0].replace(/\{(\w)\}/g,(_,x)=>v[x]??'')};
@@ -849,7 +852,7 @@ const PHR={/* v10.9: several phrasings per action; some are ambiguous on purpose
  wrecking:['wrecking ball topple the tower','wrecking ball, fpv camera','wrecking ball with thermal fx'],
  confetti:['confetti pyro fireworks','confetti with arena music','confetti party, sweep the lights, bloom','fireworks, arena chord, crane shot, bright lights'],
  dominoes:['dominoes topple domino pile','dominoes with a slow zoom'],balls:['drop balls pile bounce','balls and a chime note'],
- horn:['goal horn celebrate','horn and a drone sound'],organ:['organ party celebrate','organ with music melody','play the organ, choir, chord'],siren:['siren horn goal','siren with lights flash'],buzzer:['buzzer horn goal','buzzer sound tone']};
+ horn:['goal horn celebrate','horn and a drone sound'],organ:['organ party celebrate','organ with music melody','play the organ, choir, chord'],siren:['siren horn goal','siren with lights flash'],buzzer:['buzzer horn goal','buzzer sound tone'],flames:['pyro fireworks flame','pyro with bright lights','fireworks and a boom'],lasers:['light show sweep','lights sweep the crowd with bloom fx','light show with a wide shot'],drones:['drone show with lights','lights in the sky, crane shot','drone hum and bright lights'],show:['pyro fireworks, light show, wide shot, arena music']};
 const pickP=k=>{const L=PHR[k];return L[Math.random()*L.length|0]};
 let lastCls=0;
 async function classify(txt,src='autopilot'){const toks=txt.toLowerCase().match(/[a-z]+/g)||[],x=new Float32Array(NV);toks.forEach(w=>{const i=VOC.indexOf(w);if(i>=0)x[i]=1});
@@ -878,6 +881,7 @@ const schemas=()=>JSON.stringify(Object.entries(TOOLS).map(([name,t])=>({name,de
 const weights=()=>`W ∈ R^{${NV}×${K}}: weight 4 where a word votes for an intent, else 0.\ny = softmax(x · W), x = multi-hot bag of words.\nOne hit → ${(Math.exp(4)/(Math.exp(4)+K-1)*100).toFixed(1)}% · no hits → ${(100/K).toFixed(0)}% · a two-way tie → under 50%.\n\n`+INT.map((n,j)=>n.padEnd(10)+' ← '+WORDS[j].join(', ')).join('\n');
 function renderDoc(hit){if(hit!==undefined)lastHit=hit;if(tab!==0)return;const src=$('src');src.className='';src.innerHTML=pretty(docA,0,[]).map(([h,raw])=>`<span class="ln${lastHit&&raw.includes('DEF="'+lastHit+'"')?' hit':''}">${h}</span>`).join('');$('srcNote').textContent=`Live document, ${fmtB(ser(docA).length)}: the single source of truth. Highlighted: the last object touched.`}
 function showTab(i){tab=i;[...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-selected',j===i));const src=$('src');src.style.display=i===3?'none':'';$('imp').classList.toggle('on',i===3);if(i===3){$('srcNote').textContent='Behaviour lives in the document: TimeSensor → interpolator → ROUTE → Transform. Both peers evaluate the same graph.';if(!$('impT').value)$('impT').value=orrery();return}if(i===0)renderDoc();else{src.className='plain';src.textContent=i===1?schemas():i===4?graphText():weights();$('srcNote').textContent=i===4?'The X3D sound nodes in the document, as compiled to Web Audio on this peer (rebuilt per voice when its subtree changes).':i===1?(CAP.mcp&&CAP.mcp.s==='ok'?'Registered with WebMCP in this browser.':'Registers with WebMCP where navigator.modelContext exists; also on window.studio.call(name, args).'):'The whole model; WebNN runs it as a graph where available.'}}
+document.getElementById('showBtn').addEventListener('click',()=>{unlock();keyStunt('show')});
 document.getElementById('crowdBtn').addEventListener('click',()=>{if(!V.crowdSet)return;const L=['hanim','classic','off'];V.crowdSet(L[(L.indexOf(V.crowdMode)+1)%3])});
 $('tabs').addEventListener('click',e=>{const i=[...$('tabs').children].indexOf(e.target);if(i>=0)showTab(i)});
 /* worlds for the tour: built by running the studio's own tools on scratch documents, then loaded with load_scene */
@@ -1333,7 +1337,7 @@ document.querySelectorAll('.sheetbtns [data-s]').forEach(b=>b.onclick=()=>{const
 addEventListener('keydown',e=>{const inInput=e.target.matches('input,textarea,select');if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();try{const _b=new Blob([ser(docA)],{type:'application/xml'});const _a=document.createElement('a');_a.href=URL.createObjectURL(_b);_a.download='studio-v10.x3d';_a.click();setTimeout(()=>URL.revokeObjectURL(_a.href),2000);toast('X3D exported (Ctrl+S)')}catch(_){}return}if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!inInput){e.preventDefault();if(HIST.length)$('undo').click();return}if(inInput)return;/* v10.1: Ctrl+S export */
  const k=e.key.toLowerCase();if(k==='/'){e.preventDefault();$('cmd').focus()}else if(k==='h')$('hide').click();else if(k==='d')sheet.classList.contains('on')?sheet.classList.remove('on'):$('docBtn').click();else if(k==='escape'){sheet.classList.remove('on');ATLAS.toggle(false);$('help').classList.remove('on')}else if(k==='f')V.fx&&V.fx(e.shiftKey?-1:1);else if(k==='t')tourToggle();else if(k==='s')ATLAS.toggle();else if(k==='m'){unlock();setVol(!SND.on)}
  else if(e.key==='?'){$('help').classList.toggle('on')}else if(k==='c'){if(e.shiftKey)V.dir&&V.dir.styleToggle();else V.dir&&V.dir.toggle()}else if(/^[0-9]$/.test(k)){if(V.dir){if(!V.dir.on)V.dir.on=true;V.dir.hold=0;V.dir.cutTo(k==='0'?11:+k-1)}}/* v10.2 */
- else if(k==='x'){unlock();uiTrace('key: explode',call('explode',{},'key'))}else if(k==='b')keySpawn('crates');else if(k==='g')keySpawn('tower');else if(k==='n')keySpawn('dominoes');else if(k==='r')keySpawn('rain');else if(k==='o')keySpawn('balls');else if(k==='z'&&V.crowdSet){const L=['hanim','classic','off'],n=L[(L.indexOf(V.crowdMode)+1)%3];V.crowdSet(n);toast(n==='hanim'?`Crowd: ${V._crowdN} HAnim humanoids, cheering on the GPU.`:n==='classic'?'Crowd: classic silhouettes.':'Crowd off: empty arena.')}
+ else if(k==='x'){unlock();uiTrace('key: explode',call('explode',{},'key'))}else if(k==='b')keySpawn('crates');else if(k==='g')keySpawn('tower');else if(k==='n')keySpawn('dominoes');else if(k==='r')keySpawn('rain');else if(k==='o')keySpawn('balls');else if(e.key==='!'&&V.show)keyStunt('flames');else if(e.key==='@'&&V.show)keyStunt('lasers');else if(e.key==='#'&&V.show)keyStunt('drones');else if(e.key==='$'&&V.show)keyStunt('show');else if(k==='z'&&V.crowdSet){const L=['hanim','classic','off'],n=L[(L.indexOf(V.crowdMode)+1)%3];V.crowdSet(n);toast(n==='hanim'?`Crowd: ${V._crowdN} HAnim humanoids, cheering on the GPU.`:n==='classic'?'Crowd: classic silhouettes.':'Crowd off: empty arena.')}
  else if(k===' '){e.preventDefault();slowmo(!(V.PH&&V.PH.scale<1))}else if(k==='p')photo();else if(k==='k')keyStunt('cannon');else if(k==='v')keyStunt('vortex');else if(k==='w')keyStunt('wrecking');else if(k==='e')keyStunt('confetti');else if(k==='j')keyStunt('wave');else if(k==='y')keyStunt('horn');else if(k==='i')keyStunt('organ');
  else if(k==='u'){unlock();STAD.music=!STAD.music;toast(STAD.music?'Arena music on (124 bpm, synthesized).':'Arena music off.')}else if(k==='a'){STAD.ann=!STAD.ann;if(!STAD.ann&&window.speechSynthesis)speechSynthesis.cancel();toast(STAD.ann?'PA announcer voice on.':'PA announcer voice off (captions stay).')}else if(k==='q'){V.autoToggle&&V.autoToggle()}else if(k==='l'){unlock();V.drop&&V.drop(2.6);sound('escalate',0,0,2.4)}});
 $('sndMute').onclick=()=>{unlock();setVol(!SND.on)};$('tourBtn').onclick=()=>tourToggle();soundCard();
@@ -1628,7 +1632,7 @@ async function initStage(){
   let mode=0,modeT=0,dropT=0;const MODES=['sweep','fan','crowd','focus'];
   const drop=(s=2)=>{dropT=Math.max(dropT,s);aDrop.value=1;V.fxU&&(V.fxU.fxF.value=Math.max(V.fxU.fxF.value,.3))};
   const HC=new THREE.Color();let jf=0;
-  const frame=(now,dt)=>{const t=now/1000;aT.value=t;PH.step(dt);
+  const frame=(now,dt)=>{const t=now/1000;aT.value=t;PH.step(dt);V.show&&V.show.update(t,dt);
    const on=VIZ.live?VIZ.onset:0;aBeat.value=Math.max(on,aBeat.value*Math.exp(-dt*6));dropT=Math.max(0,dropT-dt);aDrop.value=dropT>0?(Math.sin(t*28)>0?1:.15):aDrop.value*Math.exp(-dt*4);
    tA.offset.x=(tA.offset.x-dt*.035)%1;tB.offset.x=(tB.offset.x+dt*.05)%1;
    if((modeT-=dt)<=0){mode=(mode+1)%MODES.length;modeT=7+Math.random()*3}
@@ -1680,8 +1684,61 @@ async function initStage(){
   const NPY=600,pyro=new THREE.InstancedMesh(new THREE.SphereGeometry(.09,6,4),new THREE.MeshBasicMaterial({transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}),NPY)/* v10.1 */,pp=[];pyro.frustumCulled=false;
   for(let i=0;i<NPY;i++){pp.push({p:new THREE.Vector3(),v:new THREE.Vector3(),life:0,max:1});pyro.setMatrixAt(i,cm4.makeScale(0,0,0));pyro.setColorAt(i,new THREE.Color(3,1.2,.3))}g.add(pyro);let pyroT=0,pyI=0;
   const JETS=[[-1,-1],[-1,1],[1,-1],[1,1]].map(([a,b])=>new THREE.Vector3(a*13.5,0,b*8.5));
-  const celebrate=(side=0)=>{for(const s of side?[side]:[-1,1])confBurst(new THREE.Vector3(s*(GX-.5),2.6,0),new THREE.Vector3(-s,1.25,0),side?700:450);pyroT=2.2;aCheer.value=1;cheerT=6;drop(1.1);for(const G of goals)G.pl.intensity=0;return'confetti and pyro'};
+  const celebrate=(side=0)=>{for(const s of side?[side]:[-1,1])confBurst(new THREE.Vector3(s*(GX-.5),2.6,0),new THREE.Vector3(-s,1.25,0),side?700:450);pyroT=2.2;aCheer.value=1;cheerT=6;drop(1.1);V.show&&V.show.flames(1.2);for(const G of goals)G.pl.intensity=0;return'confetti and pyro'};
   let cheerT=0,waveT=0,vortexT=0,vortexC=new THREE.Vector3();const vortHC=new THREE.Color();
+  /* ======================= v11 · SHOW: flame cannons, laser rig, drone light show (all instanced, CPU-animated, additive HDR) ======================= */
+  const SHOW=(()=>{const c3=new THREE.Color(),m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),v1=new THREE.Vector3(),SC=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0);
+   const addMat=()=>new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
+   const prime=(M,n)=>{for(let i=0;i<n;i++){M.setMatrixAt(i,m4.makeScale(0,0,0));M.setColorAt(i,c3.setRGB(0,0,0))}M.frustumCulled=false;M.userData.mirror=true;g.add(M)};
+   /* flame cannons: 8 nozzles round the rink, 720 fire particles white-hot -> yellow -> orange -> red -> ember */
+   const NJ=8,NF=720,fl=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.2,1),addMat(),NF);prime(fl,NF);
+   const fp=[...Array(NF)].map(()=>({p:new THREE.Vector3(),v:new THREE.Vector3(),life:0,max:1,s:1,on:false}));
+   const FJ=[...Array(NJ)].map((_,i)=>{const a=(i+.5)/NJ*Math.PI*2;return new THREE.Vector3(Math.cos(a)*(A0-1.7),0,Math.sin(a)*(B0-1.7))});
+   {const nz=new THREE.InstancedMesh(new THREE.CylinderGeometry(.15,.26,.55,14),new THREE.MeshStandardMaterial({color:0x2a2f38,metalness:.95,roughness:.28}),NJ);FJ.forEach((P,i)=>nz.setMatrixAt(i,m4.makeTranslation(P.x,.27,P.z)));g.add(nz)}
+   const fT=new Float32Array(NJ);let fI=0,beatCd=0,alt=0;
+   const flames=(dur=1.2,which=null)=>{for(let j=0;j<NJ;j++)if(!which||which(j))fT[j]=Math.max(fT[j],dur);
+    if(STAD.ready&&ac){const t=ac.currentTime;STAD.noise(t,dur+.5,'lowpass',320,.7,.6);STAD.noise(t,.45,'bandpass',1100,1.1,.3)}aCheer.value=Math.max(aCheer.value,.8);return'flame cannons'};
+   const upFl=dt=>{let live=0;for(let j=0;j<NJ;j++)if(fT[j]>0){fT[j]-=dt;for(let k=0;k<7;k++){const P=fp[fI=(fI+1)%NF];P.p.copy(FJ[j]).setY(.55);P.v.set((Math.random()-.5)*1.3,10.5+Math.random()*4.5,(Math.random()-.5)*1.3);P.life=P.max=.5+Math.random()*.5;P.s=.75+Math.random()*.8}}
+    for(let i=0;i<NF;i++){const P=fp[i];if(P.life<=0){if(P.on){P.on=false;fl.setMatrixAt(i,m4.makeScale(0,0,0))}continue}P.on=true;live++;P.life-=dt;P.v.y-=3.5*dt;P.v.x*=.985;P.v.z*=.985;P.p.addScaledVector(P.v,dt);
+     const k=Math.max(0,P.life/P.max),age=1-k,sc=P.s*(.55+age*2.8)*Math.min(1,age*8);m4.makeScale(sc,sc*1.6,sc).setPosition(P.p);fl.setMatrixAt(i,m4);
+     c3.setRGB((age<.12?3.2:2.7*k+.35)*k,(age<.12?2.8:Math.max(0,2.3*k*k-.05))*k,(age<.08?1.8:.12*k*k*k)*k);fl.setColorAt(i,c3)}
+    fl.visible=live>0;if(live){fl.instanceMatrix.needsUpdate=true;fl.instanceColor.needsUpdate=true}};
+   /* laser rig: 16 beams from the truss, hit dots on the floor, four patterns */
+   const NL=16,lz=new THREE.InstancedMesh(new THREE.CylinderGeometry(.02,.02,1,6,1,true).translate(0,.5,0),addMat(),NL),dots=new THREE.InstancedMesh(new THREE.SphereGeometry(.13,10,8),addMat(),NL);prime(lz,NL);prime(dots,NL);lz.visible=dots.visible=false;
+   const LO=[...Array(NL)].map((_,i)=>{const a=i/NL*Math.PI*2;return new THREE.Vector3(Math.cos(a)*12.5,14.6,Math.sin(a)*8.2)}),LM=['fan','tunnel','sky','crisscross'];let lT=0,lMode=0;
+   const lasers=(dur=10,mode)=>{lT=Math.max(lT,dur);lMode=mode??(Math.random()*LM.length|0);if(STAD.ready&&ac)STAD.osc(ac.currentTime,'sawtooth',2200,.25,.05);return'laser show: '+LM[lMode]};
+   const upLz=(dt,t)=>{if(lT<=0){if(lz.visible)lz.visible=dots.visible=false;return}lT-=dt;lz.visible=dots.visible=true;const fade=Math.min(1,lT/.6),beat=.7+aBeat.value*.7,md=LM[lMode];
+    if((beatCd-=dt)<=0&&aBeat.value>.85){beatCd=.9;alt^=1;flames(.32,j=>j%2===alt)}/* flames in time with the beat while the lasers run */
+    for(let i=0;i<NL;i++){const o=LO[i],ph=i/NL*Math.PI*2;let tx,ty,tz;
+     if(md==='fan'){const s=Math.sin(t*1.1+(i%2)*Math.PI);tx=-Math.cos(ph)*2+s*9*Math.sin(ph+1);ty=0;tz=-Math.sin(ph)*2+s*6*Math.cos(ph)}
+     else if(md==='tunnel'){const a=ph+t*.9;tx=Math.cos(a)*1.3;ty=3.2+Math.sin(t*2+i)*.3;tz=Math.sin(a)*1.3}
+     else if(md==='sky'){const a=ph+t*.35;tx=Math.cos(a)*(A0+3);ty=30;tz=Math.sin(a)*(B0+3)}
+     else{const s=i%2?1:-1;tx=Math.sin(t*.9*s+ph)*10;ty=0;tz=Math.cos(t*.7*s+ph*2)*6}
+     v1.set(tx-o.x,ty-o.y,tz-o.z);const L=v1.length();q4.setFromUnitVectors(UP,v1.normalize());m4.compose(o,q4,SC.set(1,L,1));lz.setMatrixAt(i,m4);
+     const hue=md==='tunnel'?(t*.15+i/NL)%1:md==='crisscross'?(i%2?.33:.87):md==='sky'?(i/NL+t*.05)%1:.33+.03*Math.sin(t+i);c3.setHSL(hue,1,.55).multiplyScalar(3.4*fade*beat);lz.setColorAt(i,c3);
+     if(ty<1)m4.makeTranslation(tx,ty+.03,tz);else m4.makeScale(0,0,0);dots.setMatrixAt(i,m4);dots.setColorAt(i,c3)}
+    for(const M of [lz,dots]){M.instanceMatrix.needsUpdate=true;M.instanceColor.needsUpdate=true}if(lT<=0)lMode=(lMode+1)%LM.length};
+   /* drone light show: 180 drones parked on the truss fly halo -> sphere -> "X3D" -> double helix -> home */
+   const ND=180,dr=new THREE.InstancedMesh(new THREE.SphereGeometry(.11,10,8),addMat(),ND);prime(dr,ND);
+   const home=[...Array(ND)].map((_,i)=>{const a=i/ND*Math.PI*2;return new THREE.Vector3(Math.cos(a)*12.5,15.3,Math.sin(a)*8.2)}),cur=home.map(P=>P.clone()),from=home.map(P=>P.clone());
+   const F={halo:home.map((_,i)=>{const a=i/ND*Math.PI*2;return new THREE.Vector3(Math.cos(a)*8,18,Math.sin(a)*8)})/* v11.0: every formation flies above the jumbotron (y 9-13) */,
+    sphere:home.map((_,i)=>{const y=1-2*(i+.5)/ND,r=Math.sqrt(1-y*y),a=i*2.39996;return new THREE.Vector3(Math.cos(a)*r*4,20+y*4,Math.sin(a)*r*4)}),
+    helix:home.map((_,i)=>{const k=i>>1,a=k/(ND/2)*Math.PI*6+(i&1)*Math.PI;return new THREE.Vector3(Math.cos(a)*3.4,15+k/(ND/2)*11,Math.sin(a)*3.4)}),
+    text:(()=>{const cv=document.createElement('canvas');cv.width=72;cv.height=26;const x=cv.getContext('2d');x.fillStyle='#fff';x.font='bold 25px Arial, Helvetica, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('X3D',36,14);
+     const d=x.getImageData(0,0,72,26).data,pts=[];for(let yy=0;yy<26;yy++)for(let xx=0;xx<72;xx++)if(d[(yy*72+xx)*4+3]>140&&(xx+yy)%2===0)pts.push([xx,yy]);
+     return home.map((_,i)=>{const P=pts[Math.floor(i*pts.length/ND)]||[36,13];return new THREE.Vector3((P[0]-36)*.3,25-P[1]*.3,0)})})()};
+   const SEQ=['halo','sphere','text','helix'];let dLive=false,dStep=-1,dHold=0,dTr=1,dRot=0,dFace=0;
+   for(let i=0;i<ND;i++){dr.setMatrixAt(i,m4.makeTranslation(home[i].x,home[i].y,home[i].z));dr.setColorAt(i,c3.setRGB(.35,.4,.5))}
+   const drones=()=>{if(dLive)return'drones already flying';dLive=true;dStep=-1;dHold=0;dRot=Math.random()*6.28;dFace=Math.atan2(cam.position.x,cam.position.z);STAD.say(line('drones'),1);return'drone show: '+ND+' drones'};
+   const upDr=(dt,t)=>{if(!dLive){if(Math.random()<.08){for(let i=0;i<ND;i++)dr.setColorAt(i,c3.setRGB(.25,.3,.4).multiplyScalar(Math.sin(t*3+i)>.95?6:1));dr.instanceColor.needsUpdate=true}return}/* parked: idle blink */
+    dHold-=dt;if(dHold<=0){dStep++;for(let i=0;i<ND;i++)from[i].copy(cur[i]);dTr=0;dHold=dStep<SEQ.length?7:4}
+    const back=dStep>=SEQ.length,tgt=back?home:F[SEQ[dStep]],isText=!back&&SEQ[dStep]==='text';dTr=Math.min(1,dTr+dt/2.8);const e=dTr<.5?4*dTr**3:1-Math.pow(-2*dTr+2,3)/2;if(isText){const want=Math.atan2(cam.position.x,cam.position.z);let d=want-dFace;d=Math.atan2(Math.sin(d),Math.cos(d));dFace+=d*Math.min(1,dt*2.5)}else dRot+=dt*.3;const cr=Math.cos(isText?dFace:dRot),sr=Math.sin(isText?dFace:dRot);/* v11.0: text always faces the camera, never mirrored */
+    for(let i=0;i<ND;i++){const T=tgt[i];let tx=T.x,tz=T.z;if(!back){if(isText){tx=T.x*cr;tz=-T.x*sr}else{tx=T.x*cr-T.z*sr;tz=T.x*sr+T.z*cr}}
+     v1.set(tx,T.y,tz);cur[i].lerpVectors(from[i],v1,e);m4.makeTranslation(cur[i].x,cur[i].y+(back?0:Math.sin(t*2+i)*.05),cur[i].z);dr.setMatrixAt(i,m4);
+     const hue=isText?.52+.08*Math.sin(t*.8+i*.05):(i/ND+t*.07)%1;c3.setHSL(hue,1,.6).multiplyScalar((back?1.2:2.4+aBeat.value*1.4)*(Math.sin(t*9+i*7.3)>.93?1.9:1));dr.setColorAt(i,c3)}
+    dr.instanceMatrix.needsUpdate=true;dr.instanceColor.needsUpdate=true;if(back&&dTr>=1&&dHold<=0)dLive=false};
+   const show=()=>{flames(1.5);lasers(16);drones();aCheer.value=1;cheerT=Math.max(cheerT,8);STAD.cheer(.8);if(DIR.on){DIR.hold=0;DIR.cutTo(12)}return'full show: flames, lasers, drones'};
+   return{flames,lasers,drones,show,get flying(){return dLive},update(t,dt){upFl(dt);upLz(dt,t);upDr(dt,t)}}})();V.show=SHOW;
   /* vortex funnel: 420 specks spiralling up a cone */
   const NV=420,vort=new THREE.InstancedMesh(new THREE.BoxGeometry(.05,.05,.05),new THREE.MeshBasicMaterial({color:new THREE.Color(2.6,2.6,2.6),/* v10.9: white HDR base × per-instance rainbow */transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}),NV),vd=[];vort.frustumCulled=false;vort.visible=false;
   for(let i=0;i<NV;i++){vd.push({a:Math.random()*6.28,h:Math.random()*9,s:.8+Math.random()*1.6});vort.setColorAt(i,vortHC.setHSL(i/NV,1,.55))}g.add(vort);/* instanceColor exists before first compile */
@@ -1702,7 +1759,7 @@ async function initStage(){
     case'magnet':for(const B of PH.bodies.values()){const d=cv3.set(0,0,0).sub(B.m.position).normalize();if(B.rb){B.rb.wakeUp();B.rb.applyImpulse({x:d.x*6*B.rb.mass(),y:d.y*6*B.rb.mass(),z:d.z*6*B.rb.mass()},true)}else B.v.addScaledVector(d,6)}STAD.wind(3);return'magnet: pulled to centre';
     case'freeze':for(const B of PH.bodies.values()){if(B.rb){B.rb.setLinvel({x:0,y:0,z:0},true);B.rb.setAngvel({x:0,y:0,z:0},true);B.rb.sleep()}else B.v.set(0,0,0)}return'frozen: all bodies asleep';
     case'zerog':PH.world&&(PH.world.gravity.y=PH.world.gravity.y===0?-9.81:0);return PH.world?('gravity y = '+PH.world.gravity.y):'no physics world';
-    case'wrecking':return wrecking();case'confetti':STAD.horn();STAD.organ();STAD.cheer(.7);return celebrate(0);case'wave':aWave.value=1.25;waveT=9;STAD.cheer(.35);STAD.say(line('wave'),1);return'crowd wave';default:return STAD.fx(a.kind)}};V.stunt=stunt;
+    case'flames':return V.show.flames(1.5);case'lasers':return V.show.lasers(12);case'drones':return V.show.drones();case'show':return V.show.show();case'wrecking':return wrecking();case'confetti':STAD.horn();STAD.organ();STAD.cheer(.7);return celebrate(0);case'wave':aWave.value=1.25;waveT=9;STAD.cheer(.35);STAD.say(line('wave'),1);return'crowd wave';default:return STAD.fx(a.kind)}};V.stunt=stunt;
   const goal=(team,p)=>{const now=performance.now();if(team==='EDGE'){MATCH.sE++;bump('sE')}else{MATCH.sC++;bump('sC')}const side=team==='EDGE'?1:-1;MATCH.goalFlash=3;hud();
    if(now-MATCH.lastGoal>3500){MATCH.lastGoal=now;const G=goals.find(G=>G.s===side);G.flash=4;STAD.horn();STAD.siren(3);STAD.cheer(.9);STAD.say(line('goal'+team),2);celebrate(side);DIR.event('goal',p);V.fxU&&(V.fxU.fxF.value=.22);toast(team+' scores! '+MATCH.sE+' : '+MATCH.sC)}else STAD.cheer(.3)};
   const endRound=()=>{MATCH.pause=7;STAD.buzzer();STAD.cheer(.6);setTimeout(()=>STAD.organ([[72,.5],[71,.5],[70,.5],[69,1.6]],120),1300);STAD.say(line('end',{E:MATCH.sE,C:MATCH.sC}),2);hud()};
@@ -1725,8 +1782,8 @@ async function initStage(){
      if(B.rb){const m=B.rb.mass();B.rb.applyImpulse({x:F[0]*m*dt,y:F[1]*m*dt,z:F[2]*m*dt},true)}else B.v.add(cv3.set(F[0]*dt,F[1]*dt,F[2]*dt))}
     for(let i=0;i<NV;i++){const d=vd[i];d.h+=dt*d.s*1.6;if(d.h>9)d.h=0;const r=.4+d.h*.55;d.a+=dt*(5/r)*d.s;cm4.makeTranslation(vortexC.x+Math.cos(d.a)*r,d.h,vortexC.z+Math.sin(d.a)*r);vort.setMatrixAt(i,cm4);vortHC.setHSL((d.h/9*.85+d.a/6.2832*.15+performance.now()*.00012)%1,1,.55);vort.setColorAt(i,vortHC)}vort.instanceMatrix.needsUpdate=true;if(vort.instanceColor)vort.instanceColor.needsUpdate=true;vort.material.opacity=k*.9;if(vortexT<=0)vort.visible=false}
    if(WB){WB.t-=dt;const p=WB.rb.translation();WB.m.position.set(p.x,p.y,p.z);const q=WB.rb.rotation();WB.m.quaternion.set(q.x,q.y,q.z,q.w);const d=cv3.set(p.x,p.y,p.z).sub(WB.anc),L=d.length();chain.position.copy(WB.anc).addScaledVector(d,.5);chain.quaternion.setFromUnitVectors(tmpB.set(0,1,0),d.normalize());chain.scale.set(1,L-1.1,1);if(WB.t<=0)killWB()}
-   if(MATCH.auto&&now-MATCH.lastUser>20000&&now>MATCH.nextAuto&&!(V.tour&&V.tour.on)){MATCH.nextAuto=now+9000+Math.random()*6000;const nb=PH.bodies.size,opts=['cannon','cannon','vortex','wave',nb>25?'explode':'rain',nb<120?'crates':'cannon',PH.world&&!WB?'wrecking':'cannon',nb<100?'tower':'confetti'],k=opts[Math.random()*opts.length|0];
-    let r;if(k==='explode')r=call('explode',{},'auto');else if(k==='rain'||k==='crates'||k==='tower')r=call('spawn',{kind:k},'auto');else r=call('stunt',{kind:k},'auto');uiTrace('autopilot: '+k,r)}};
+   if(MATCH.auto&&now-MATCH.lastUser>20000&&now>MATCH.nextAuto&&!(V.tour&&V.tour.on)){MATCH.nextAuto=now+9000+Math.random()*6000;const nb=PH.bodies.size,opts=['cannon','cannon','vortex','wave',nb>25?'explode':'rain',nb<120?'crates':'cannon',PH.world&&!WB?'wrecking':'cannon',nb<100?'tower':'confetti','flames','lasers',V.show&&!V.show.flying&&Math.random()<.5?'drones':'lasers'],k=opts[Math.random()*opts.length|0];
+    let r;if(k==='flames'||k==='lasers'||k==='drones')r=call('stunt',{kind:k},'auto');else if(k==='explode')r=call('explode',{},'auto');else if(k==='rain'||k==='crates'||k==='tower')r=call('spawn',{kind:k},'auto');else r=call('stunt',{kind:k},'auto');uiTrace('autopilot: '+k,r)}};
   hud();
   /* ======================= v8 · ONE WORLD: 32 national flags drawn into one canvas atlas, used by banners, crowd sections, a unity ribbon and an orbiting globe ======================= */
   const FC=8,FRW=4,FW=192,FH=128,atlas=document.createElement('canvas');atlas.width=FC*FW;atlas.height=FRW*FH;
@@ -1901,7 +1958,7 @@ async function initStage(){
  let lastT=performance.now(),fr=0,fT=lastT;
  addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();if(rt)rt.setSize(640,360);/* v10.1: keep RT in sync */});
  const ax=new THREE.Vector3(),tq=new THREE.Quaternion(),tv=new THREE.Vector3(),RT=[...Array(0)];
- renderer.setAnimationLoop(()=>{if(!V._lay&&refl&&(V._lf=(V._lf||0)+1)>90){V._lay=1;let n=0;scene.traverse(o=>{if(o.isInstancedMesh&&o.count>=300){o.layers.set(1);n++}});cam.layers.enable(1);refl.reflector.getVirtualCamera(cam).layers.disable(1);V._layN=n}/* v10.4: crowd (thousands of tiny instances) stays out of the floor reflection: its aliasing sparkle was the jagged floor */ATLAS.frame(performance.now());const now=performance.now(),dt=Math.min(.033,(now-lastT)/1000);lastT=now;/* v10.1: 33ms clamp — no physics spiral */const ovr=evalX3D(docA,now/1000);
+ renderer.setAnimationLoop(()=>{if(!V._lay&&refl&&(V._lf=(V._lf||0)+1)>90){V._lay=1;let n=0;scene.traverse(o=>{if(o.isInstancedMesh&&o.count>=300&&!o.userData.mirror){o.layers.set(1);n++}});cam.layers.enable(1);refl.reflector.getVirtualCamera(cam).layers.disable(1);V._layN=n}/* v10.4: crowd (thousands of tiny instances) stays out of the floor reflection: its aliasing sparkle was the jagged floor */ATLAS.frame(performance.now());const now=performance.now(),dt=Math.min(.033,(now-lastT)/1000);lastT=now;/* v10.1: 33ms clamp — no physics spiral */const ovr=evalX3D(docA,now/1000);
   for(const [id,o] of objs){const m=o.m,age=(now-o.born)/1000,ob=ovr.get(id);const s=age<.9?1+Math.sin(age*9)*Math.exp(-age*5)*.25-(1-Math.min(1,age*2.4))**3:1;
    const sc=ob&&ob.scale;m.scale.set(Math.max(.001,s*(sc?sc[0]:1)),Math.max(.001,s*(sc?sc[1]:1)),Math.max(.001,s*(sc?sc[2]:1)));
    const tr=ob&&ob.translation;if(tr)tv.set(tr[0],tr[1],tr[2]);else tv.copy(o.pos);m.position.lerp(tv,tr?1-Math.exp(-dt*30):1-Math.exp(-dt*7));if(!tr)m.position.y=o.pos.y+(age<.6?(1-age/.6)**2*1.2:0);

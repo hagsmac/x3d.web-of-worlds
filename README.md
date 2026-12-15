@@ -5,12 +5,12 @@ X3D 4.0 demos for the web: a calm studio, a full WebGPU arena, and a live transp
 | Page | What it is |
 |---|---|
 | [`index.html`](index.html) | **Studio v11 · Calm.** The X3D document is the single source of truth; edits replicate over a WebRTC DataChannel and BroadcastChannel. The rim colours come from a tiny MLP that runs on WebNN if the browser has it, else on a WebGPU compute shader, else on the CPU, checked against the CPU result. Press **C** to split the screen with the Comms lab. |
-| [`studio-v10-cleaned.html`](studio-v10-cleaned.html) | **Arena · WebGPU (v10.9).** three.js r171 WebGPU arena: crisp planar reflections, GTAO, bloom, Rapier physics, a director camera with arena-wide establishing and crowd shots, a jumbotron that cuts to a live FAN CAM, a synthesized 124 bpm track with a harmonic pad and lead melody, and a deliberately unhinged PA announcer. |
+| [`studio-v10-cleaned.html`](studio-v10-cleaned.html) | **Arena · WebGPU (v11.0 · show).** three.js r171 WebGPU arena: crisp planar reflections, GTAO, bloom, Rapier physics, a director camera with arena-wide establishing and crowd shots, a jumbotron that cuts to a live FAN CAM, a show rig (eight flame cannons, a 16-beam laser rig and 180 drones that fly a halo, a sphere, the letters X3D and a double helix), a synthesized 124 bpm track with a harmonic pad and lead melody, and a deliberately unhinged PA announcer. |
 | [`comms.html`](comms.html) | **Comms lab.** Bidirectional WebRTC (two real peers in the page, reliable and unreliable channels) and WebTransport (datagrams, streams, server push, cross-tab relay), every message drawn and timed. |
 
 ## Arena keys
 
-`Z` crowd: HAnim → classic → off · `1`–`9`, `0` camera shots · `C` director on/off · `J` wave · `E` confetti · `X` explode · `U` music · `A` announcer · `H` UI / clean feed · `?` all keys
+**SHOW** button or `Shift+4` full show · `Shift+1` flames · `Shift+2` lasers · `Shift+3` drones · `Z` crowd: HAnim → classic → off · `1`–`9`, `0` camera shots · `C` director on/off · `J` wave · `E` confetti · `X` explode · `U` music · `A` announcer · `H` UI / clean feed · `?` all keys
 
 The crowd is 2,655 **HAnim LOA-1 humanoids** (humanoid_root, vl5, skullbase, shoulders, elbows) with six rigid segments each, GPU-instanced in 6 draw calls, with joints animated per fan in TSL. They are rigid segments, not skinned meshes.
 
