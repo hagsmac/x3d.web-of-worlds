@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Web of Worlds — Comms Lab (WebRTC · WebTransport)</title>
+<style>
+:root{--bg:#060912;--panel:rgba(14,20,36,.86);--line:rgba(148,163,184,.16);--txt:#e6edf7;--mut:#94a3b8;--dim:#64748b;
+ --rtc:#22d3ee;--rtcu:#a78bfa;--wtd:#fbbf24;--wts:#34d399;--wtp:#f472b6;--bad:#f87171;--r:14px}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:radial-gradient(900px 500px at 50% -10%,#18233d 0%,var(--bg) 60%);color:var(--txt);font:13px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+header h1{font-size:14px;margin:0;letter-spacing:.02em}header .sub{color:var(--mut);font-size:11.5px}
+.pills{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:11px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;color:var(--mut);white-space:nowrap}
+.pill.ok{color:#34d399;border-color:rgba(52,211,153,.4)}.pill.warn{color:#fbbf24;border-color:rgba(251,191,36,.4)}.pill.bad{color:var(--bad);border-color:rgba(248,113,113,.4)}
+.honest{margin:8px 14px 0;padding:8px 11px;border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.06);border-radius:10px;font-size:12px;color:#fde68a;display:none}
+.honest.on{display:block}.honest b{color:#fff}
+main{flex:1;min-height:0;display:grid;grid-template-columns:230px 1fr 230px;grid-template-rows:1fr auto;gap:10px;padding:10px 14px 14px}
+.peer{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.peer h2{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--mut);margin:0;display:flex;align-items:center;gap:7px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim)}.dot.on{background:#34d399;box-shadow:0 0 10px #34d399}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+button{cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt);padding:6px 9px;border-radius:9px;font-size:11.5px}
+button:hover{background:rgba(255,255,255,.1)}button.on{outline:2px solid var(--rtc);outline-offset:1px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.feed{flex:1;min-height:60px;overflow:auto;font:11px/1.55 ui-monospace,Menlo,Consolas,monospace;color:#a5b4c8;background:#0a0f1e;border:1px solid var(--line);border-radius:9px;padding:6px}
+.feed div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wire{position:relative;background:#070b16;border:1px solid var(--line);border-radius:18px;overflow:hidden;min-height:0}
+#wire{position:absolute;inset:0;width:100%;height:100%}
+.legend{position:absolute;left:10px;bottom:10px;display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--mut);pointer-events:none}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;position:relative}
+.stat .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);display:flex;align-items:center;gap:6px}
+.stat .v{font:600 17px/1.2 ui-monospace,Menlo,monospace;margin-top:3px}
+.stat .s{font-size:11px;color:var(--dim)}
+.stat canvas{width:100%;height:30px;display:block;margin-top:4px}
+.wtbox{display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:var(--mut)}
+.wtbox input{width:100%;background:#0a0f1e;color:#cbd5e1;border:1px solid var(--line);border-radius:8px;padding:5px 7px;font:11px ui-monospace,Menlo,monospace}
+@media (max-width:900px){
+ body{overflow:auto;height:auto;min-height:100%}
+ main{grid-template-columns:1fr 1fr;grid-template-rows:300px auto auto;flex:none}
+ .wire{grid-column:1/-1;grid-row:1}
+ .peer{min-height:0}.feed{height:120px;flex:none}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .stats .stat:last-child{grid-column:1/-1}
+ header{flex-wrap:wrap}.pills{margin-left:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Comms Lab · bidirectional, live</h1>
+    <div class="sub">Two real WebRTC peers in this page (no server) · WebTransport to a local HTTP/3 relay · every dot is a real message, timed on arrival</div>
+  </div>
+  <div class="pills">
+    <span class="pill" id="pRtc">WebRTC …</span>
+    <span class="pill" id="pWt">WebTransport …</span>
+    <span class="pill" id="pHost">…</span>
+  </div>
+</header>
+<div class="honest" id="honest"></div>
+<main>
+  <section class="peer">
+    <h2><span class="dot" id="dA"></span> Peer A · this tab</h2>
+    <div class="btns">
+      <button id="aSend">A → B burst</button>
+      <button id="aWt">A → server</button>
+    </div>
+    <div class="feed" id="fA"></div>
+  </section>
+  <section class="wire"><canvas id="wire"></canvas>
+    <div class="legend">
+      <span><i style="background:var(--rtc)"></i>RTC reliable</span>
+      <span><i style="background:var(--rtcu)"></i>RTC unordered, 0 retransmits</span>
+      <span><i style="background:var(--wtd)"></i>WT datagram</span>
+      <span><i style="background:var(--wts)"></i>WT stream</span>
+      <span><i style="background:var(--wtp)"></i>WT server push / relay</span>
+    </div>
+  </section>
+  <section class="peer">
+    <h2><span class="dot" id="dB"></span> Peer B · in-page replica</h2>
+    <div class="btns">
+      <button id="bSend">B → A burst</button>
+      <button id="auto" class="on">Auto traffic</button>
+    </div>
+    <div class="feed" id="fB"></div>
+    <div class="wtbox">
+      <span>WebTransport endpoint</span>
+      <input id="wtUrl" spellcheck="false"/>
+      <div class="btns"><button id="wtGo">Connect</button><button id="wtStop" disabled>Close</button></div>
+      <span id="wtNote" class="s"></span>
+    </div>
+  </section>
+  <div class="stats">
+    <div class="stat"><div class="k"><i style="width:8px;height:8px;border-radius:3px;background:var(--rtc)"></i>RTC reliable RTT</div><div class="v" id="sR">—</div><div class="s" id="sRn">0 msgs</div><canvas id="gR"></canvas></div>
+    <div class="stat"><div class="k"><i style="width:8px;height:8px;border-radius:3px;background:var(--rtcu)"></i>RTC unreliable RTT</div><div class="v" id="sU">—</div><div class="s" id="sUn">0 msgs</div><canvas id="gU"></canvas></div>
+    <div class="stat"><div class="k"><i style="width:8px;height:8px;border-radius:3px;background:var(--wtd)"></i>WT datagram RTT</div><div class="v" id="sD">—</div><div class="s" id="sDn">not connected</div><canvas id="gD"></canvas></div>
+    <div class="stat"><div class="k"><i style="width:8px;height:8px;border-radius:3px;background:var(--wts)"></i>WT stream RTT</div><div class="v" id="sS">—</div><div class="s" id="sSn">not connected</div><canvas id="gS"></canvas></div>
+    <div class="stat"><div class="k"><i style="width:8px;height:8px;border-radius:3px;background:var(--wtp)"></i>Server push · relay</div><div class="v" id="sP">—</div><div class="s" id="sPn">ticks 0 · relayed 0</div><canvas id="gP"></canvas></div>
+  </div>
+</main>
+<script>
+"use strict";
+const $=s=>document.getElementById(s);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C={rtc:css('--rtc'),rtcu:css('--rtcu'),wtd:css('--wtd'),wts:css('--wts'),wtp:css('--wtp')};
+const enc=new TextEncoder(),dec=new TextDecoder();
+const isLocal=['localhost','127.0.0.1','[::1]'].includes(location.hostname)||location.hostname.endsWith('.localhost');
+function feed(el,msg,color){const d=document.createElement('div');d.textContent=msg;if(color)d.style.color=color;el.prepend(d);while(el.children.length>60)el.lastChild.remove()}
+function pill(id,txt,cls){const p=$(id);p.textContent=txt;p.className='pill '+(cls||'')}
+
+/* ---------------- wire visualisation: nodes + packets in flight ---------------- */
+const cv=$('wire'),g=cv.getContext('2d');let W=0,H=0,DPR=1;
+function size(){const r=cv.getBoundingClientRect();DPR=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR)}
+new ResizeObserver(size).observe(cv);size();
+const N={A:()=>({x:W*.14,y:H*.38}),B:()=>({x:W*.86,y:H*.38}),S:()=>({x:W*.5,y:H*.82})};
+const packets=[];/* {from,to,color,t0,dur,lane,label,lost} */
+function fly(from,to,color,ms,lane,label){packets.push({from,to,color,t0:performance.now(),dur:Math.max(380,Math.min(1400,ms*60+380)),lane,label})}
+const lit={A:0,B:0,S:0};
+function node(k,label,sub,on){const p=N[k]();const glow=Math.max(0,1-(performance.now()-lit[k])/500);
+ g.save();g.shadowColor=on?'#22d3ee':'#334155';g.shadowBlur=18+glow*30;g.fillStyle='#0b1224';g.strokeStyle=on?`rgba(34,211,238,${.55+glow*.45})`:'rgba(100,116,139,.5)';g.lineWidth=1.5+glow*1.5;
+ g.beginPath();g.arc(p.x,p.y,28+glow*4,0,Math.PI*2);g.fill();g.stroke();g.restore();
+ g.fillStyle='#e6edf7';g.font='600 13px ui-sans-serif,system-ui';g.textAlign='center';g.fillText(label,p.x,p.y+4);
+ g.fillStyle='#94a3b8';g.font='11px ui-sans-serif,system-ui';g.fillText(sub,p.x,p.y+48)}
+function ctrl(a,b,lane){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1;return{x:mx-dy/l*lane,y:my+dx/l*lane}}
+function bez(a,c,b,t){const u=1-t;return{x:u*u*a.x+2*u*t*c.x+t*t*b.x,y:u*u*a.y+2*u*t*c.y+t*t*b.y}}
+function link(a,b,lane,color,alpha){const A=N[a](),B=N[b](),c=ctrl(A,B,lane);g.strokeStyle=color;g.globalAlpha=alpha;g.lineWidth=1;g.setLineDash([3,6]);g.beginPath();g.moveTo(A.x,A.y);g.quadraticCurveTo(c.x,c.y,B.x,B.y);g.stroke();g.setLineDash([]);g.globalAlpha=1}
+function draw(){requestAnimationFrame(draw);g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,W,H);
+ /* faint grid */g.strokeStyle='rgba(148,163,184,.05)';g.lineWidth=1;for(let x=0;x<W;x+=28){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let y=0;y<H;y+=28){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+ link('A','B',-34,C.rtc,.35);link('B','A',-34,C.rtcu,.25);
+ if(WT.on){link('A','S',26,C.wtd,.35);link('S','A',26,C.wtp,.3)}
+ const now=performance.now();
+ for(let i=packets.length-1;i>=0;i--){const p=packets[i],t=(now-p.t0)/p.dur;if(t>=1){lit[p.to]=now;packets.splice(i,1);continue}
+  const A=N[p.from](),B=N[p.to](),c=ctrl(A,B,p.lane),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,q=bez(A,c,B,e);
+  for(let k=1;k<=6;k++){const tt=Math.max(0,e-k*.022),qq=bez(A,c,B,tt);g.globalAlpha=(1-k/7)*.45;g.fillStyle=p.color;g.beginPath();g.arc(qq.x,qq.y,4-k*.45,0,7);g.fill()}
+  g.globalAlpha=1;g.shadowColor=p.color;g.shadowBlur=14;g.fillStyle=p.color;g.beginPath();g.arc(q.x,q.y,4.5,0,7);g.fill();g.shadowBlur=0;
+  if(p.label){g.fillStyle='rgba(230,237,247,.75)';g.font='10px ui-monospace,Menlo,monospace';g.textAlign='center';g.fillText(p.label,q.x,q.y-9)}}
+ node('A','A','this tab',RTC.open);node('B','B','in-page peer',RTC.open);
+ node('S','HTTP/3',WT.on?'127.0.0.1 · QUIC':(WT.state||'offline'),WT.on);
+ if(!WT.on){const S=N.S();g.fillStyle='rgba(148,163,184,.6)';g.font='11px ui-sans-serif,system-ui';g.textAlign='center';g.fillText(WT.why||'',S.x,S.y+64)}}
+requestAnimationFrame(draw);
+
+/* ---------------- RTT series + sparklines ---------------- */
+const SER={R:[],U:[],D:[],S:[],P:[]},CNT={R:0,U:0,D:0,S:0,P:0,relay:0};
+function rec(k,ms){SER[k].push(ms);if(SER[k].length>60)SER[k].shift();CNT[k]++}
+function spark(id,arr,color){const c=$(id),d=Math.min(devicePixelRatio||1,2),w=c.clientWidth,h=c.clientHeight;if(c.width!==w*d){c.width=w*d;c.height=h*d}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);if(arr.length<2)return;
+ const mx=Math.max(2,...arr);x.strokeStyle=color;x.lineWidth=1.4;x.beginPath();arr.forEach((v,i)=>{const px=i/(arr.length-1)*w,py=h-2-v/mx*(h-4);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
+ x.lineTo(w,h);x.lineTo(0,h);x.closePath();x.globalAlpha=.12;x.fillStyle=color;x.fill();x.globalAlpha=1}
+const med=a=>{if(!a.length)return null;const s=[...a].sort((p,q)=>p-q);return s[s.length>>1]};
+setInterval(()=>{const f=v=>v==null?'—':v.toFixed(v<10?2:1)+' ms';
+ $('sR').textContent=f(med(SER.R));$('sRn').textContent=CNT.R+' msgs · p50 of last 60';
+ $('sU').textContent=f(med(SER.U));$('sUn').textContent=CNT.U+' msgs · p50 of last 60';
+ $('sD').textContent=f(med(SER.D));if(WT.on)$('sDn').textContent=CNT.D+' msgs';
+ $('sS').textContent=f(med(SER.S));if(WT.on)$('sSn').textContent=CNT.S+' msgs';
+ $('sP').textContent=WT.on?(WT.peers+' session'+(WT.peers===1?'':'s')):'—';$('sPn').textContent=`ticks ${CNT.P} · relayed ${CNT.relay}`;
+ spark('gR',SER.R,C.rtc);spark('gU',SER.U,C.rtcu);spark('gD',SER.D,C.wtd);spark('gS',SER.S,C.wts);spark('gP',SER.P,C.wtp)},250);
+
+/* ---------------- WebRTC: two peers in this page, two DataChannels ---------------- */
+const RTC={open:false};
+async function rtcSetup(){
+ if(!('RTCPeerConnection' in window)){pill('pRtc','WebRTC unsupported','bad');return}
+ const a=new RTCPeerConnection(),b=new RTCPeerConnection();
+ a.onicecandidate=e=>e.candidate&&b.addIceCandidate(e.candidate).catch(()=>{});
+ b.onicecandidate=e=>e.candidate&&a.addIceCandidate(e.candidate).catch(()=>{});
+ /* negotiated channels: same id on both sides, no in-band DCEP needed */
+ const mk=(pc,label,id,opts)=>pc.createDataChannel(label,{negotiated:true,id,...opts});
+ RTC.aRel=mk(a,'rel',0,{});RTC.bRel=mk(b,'rel',0,{});
+ RTC.aUnr=mk(a,'unr',1,{ordered:false,maxRetransmits:0});RTC.bUnr=mk(b,'unr',1,{ordered:false,maxRetransmits:0});
+ const wire=(ch,me,other,kind)=>{ch.onmessage=e=>{const m=JSON.parse(e.data);
+   if(m.pong){const rtt=performance.now()-m.t;rec(kind,rtt);fly(other,me,kind==='R'?C.rtc:C.rtcu,rtt,kind==='R'?-34:-58,rtt.toFixed(1)+'ms');feed($(me==='A'?'fA':'fB'),`← pong ${kind==='R'?'reliable':'unreliable'} #${m.n} · ${rtt.toFixed(2)} ms`,kind==='R'?C.rtc:C.rtcu)}
+   else{ch.send(JSON.stringify({pong:1,t:m.t,n:m.n}));feed($(me==='A'?'fA':'fB'),`→ ping from ${other} #${m.n} (${kind==='R'?'reliable':'unreliable'})`)}}};
+ wire(RTC.aRel,'A','B','R');wire(RTC.bRel,'B','A','R');wire(RTC.aUnr,'A','B','U');wire(RTC.bUnr,'B','A','U');
+ RTC.aRel.onopen=()=>{RTC.open=true;$('dA').classList.add('on');$('dB').classList.add('on');pill('pRtc','WebRTC · 2 channels open','ok')};
+ const o=await a.createOffer();await a.setLocalDescription(o);await b.setRemoteDescription(o);const an=await b.createAnswer();await b.setLocalDescription(an);await a.setRemoteDescription(an);
+}
+let seq=0;
+function rtcPing(from,unrel){if(!RTC.open)return;const ch=from==='A'?(unrel?RTC.aUnr:RTC.aRel):(unrel?RTC.bUnr:RTC.bRel);const n=++seq;
+ ch.send(JSON.stringify({t:performance.now(),n}));fly(from,from==='A'?'B':'A',unrel?C.rtcu:C.rtc,1,unrel?-58:-34,'#'+n)}
+$('aSend').onclick=()=>{for(let i=0;i<6;i++)setTimeout(()=>rtcPing('A',i%2===1),i*70)};
+$('bSend').onclick=()=>{for(let i=0;i<6;i++)setTimeout(()=>rtcPing('B',i%2===1),i*70)};
+rtcSetup().catch(e=>pill('pRtc','WebRTC: '+e.message,'bad'));
+
+/* ---------------- WebTransport: local HTTP/3 relay (server/wt_server.py) ---------------- */
+const WT={on:false,peers:0,state:'',why:''};
+const hashUrl=u=>{try{const x=new URL(u);return `http://${x.hostname}:${x.port||443}/hash`}catch(_){return null}};
+$('wtUrl').value=new URLSearchParams(location.search).get('wt')||'https://127.0.0.1:4433/wt';
+async function wtConnect(){
+ if(typeof WebTransport!=='function'){WT.why='WebTransport is not available in this browser';pill('pWt','WebTransport absent','bad');return}
+ const url=$('wtUrl').value.trim();WT.state='connecting…';$('wtNote').textContent='Fetching the certificate hash…';
+ let opts={};
+ /* self-signed local server: pin its cert with serverCertificateHashes (needs an ECDSA cert valid ≤14 days) */
+ const hu=hashUrl(url);
+ if(hu&&/^(127\.0\.0\.1|localhost|\[::1\])$/.test(new URL(url).hostname)){
+  try{const ac=new AbortController();setTimeout(()=>ac.abort(),1200);const h=await (await fetch(hu,{signal:ac.signal,cache:'no-store'})).json();opts={serverCertificateHashes:[{algorithm:'sha-256',value:new Uint8Array(h.sha256)}]}}
+  catch(e){WT.state='offline';WT.why=isLocal?'no relay on 127.0.0.1:4433 — start web-of-worlds-wt':'no local relay reachable from this page';$('wtNote').textContent=WT.why;pill('pWt','WebTransport: no server','warn');return}}
+ try{
+  const t=new WebTransport(url,opts);WT.t=t;await t.ready;WT.on=true;WT.state='open';$('wtGo').disabled=true;$('wtStop').disabled=false;
+  pill('pWt','WebTransport · QUIC open','ok');$('wtNote').textContent='Datagrams + bidi streams + server push. Open a second tab to see relay.';
+  WT.dw=t.datagrams.writable.getWriter();
+  (async()=>{const r=t.datagrams.readable.getReader();for(;;){const {value,done}=await r.read();if(done)break;const m=JSON.parse(dec.decode(value));
+   if(m.echo==='dgram-echo'){const rtt=performance.now()-m.t;rec('D',rtt);WT.peers=m.peers;fly('S','A',C.wtd,rtt,26,rtt.toFixed(1)+'ms');feed($('fA'),`← datagram echo #${m.n} · ${rtt.toFixed(2)} ms`,C.wtd)}
+   else if(m.echo==='relay'){CNT.relay++;fly('S','A',C.wtp,4,48,'relay');feed($('fA'),`← relayed from session ${m.fromSession}: #${m.n}`,C.wtp)}}})().catch(()=>{});
+  (async()=>{const r=t.incomingUnidirectionalStreams.getReader();for(;;){const {value,done}=await r.read();if(done)break;const m=JSON.parse(await new Response(value).text());
+   CNT.P++;WT.peers=m.peers;SER.P.push(m.peers);if(SER.P.length>60)SER.P.shift();fly('S','A',C.wtp,3,48,'tick '+m.n)}})().catch(()=>{});
+  t.closed.then(()=>wtDown('closed')).catch(e=>wtDown(e.message));
+ }catch(e){WT.state='failed';WT.why='handshake failed: '+(e.message||e);$('wtNote').textContent=WT.why;pill('pWt','WebTransport failed','bad')}
+}
+function wtDown(why){WT.on=false;WT.state='closed';WT.why=why;$('wtGo').disabled=false;$('wtStop').disabled=true;pill('pWt','WebTransport closed','warn')}
+let wtn=0;
+async function wtDgram(){if(!WT.on)return;const n=++wtn;await WT.dw.write(enc.encode(JSON.stringify({t:performance.now(),n})));fly('A','S',C.wtd,1,26,'#'+n)}
+async function wtStream(){if(!WT.on)return;const n=++wtn,t0=performance.now();fly('A','S',C.wts,1,6,'stream #'+n);
+ const s=await WT.t.createBidirectionalStream(),w=s.writable.getWriter();await w.write(enc.encode(JSON.stringify({t:t0,n})));await w.close();
+ const txt=await new Response(s.readable).text();const rtt=performance.now()-t0;rec('S',rtt);fly('S','A',C.wts,rtt,6,rtt.toFixed(1)+'ms');feed($('fA'),`← stream echo #${n} · ${rtt.toFixed(2)} ms (reliable, ordered)`,C.wts)}
+$('aWt').onclick=()=>{for(let i=0;i<4;i++)setTimeout(()=>i%2?wtStream():wtDgram(),i*90)};
+$('wtGo').onclick=wtConnect;$('wtStop').onclick=()=>WT.t&&WT.t.close();
+
+/* ---------------- auto traffic + honesty banner ---------------- */
+let auto=true;$('auto').onclick=()=>{auto=!auto;$('auto').classList.toggle('on',auto)};
+setInterval(()=>{if(!auto||document.hidden)return;const r=Math.random();
+ if(r<.3)rtcPing('A',false);else if(r<.5)rtcPing('B',true);else if(r<.65)rtcPing('B',false);else if(r<.75)rtcPing('A',true);else if(WT.on)(r<.9?wtDgram():wtStream())},260);
+pill('pHost',isLocal?'localhost · secure context':location.hostname+(isSecureContext?' · secure':' · not secure'),isLocal?'ok':'');
+if(!isLocal){const h=$('honest');h.classList.add('on');
+ h.innerHTML='<b>Hosted on static pages.</b> WebRTC here is fully real: both peers live in this page, no signalling server needed. <b>WebTransport needs an HTTP/3 (QUIC) server</b>, which GitHub Pages cannot run. Run <code>server/wt_server.py</code> on your machine and press Connect (Chrome may ask to allow local-network access), or put your own <code>https://…/wt</code> endpoint with a CA-signed certificate in the box.'}
+wtConnect();
+</script>
+</body>
+</html>
