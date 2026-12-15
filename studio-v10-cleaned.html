@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#04060c">
-<title>Spatial Agent Studio · WebGPU — Web of Worlds arena (v10.6)</title>
+<title>Spatial Agent Studio · WebGPU — Web of Worlds arena (v10.7)</title>
 <meta name="claude:search" content="A full-screen WebGPU stadium where an on-device agent edits an X3D 4.0 document, with physics, crowd, light show and a portal tour through X3D worlds. Its shader atlas shows the exact compile route this browser takes (WGSL through Tint, Naga or WebKit, or GLSL through ANGLE), and version 10 adds a live shader lab: type a WGSL or GLSL function, the browser compiler checks it with errors by line, and it plays on the jumbotron and a sky dome. Also frame pacing, pipeline warm-up and a GPU bandwidth sweep. Like a compiler explorer inside a broadcast control room.">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.webgpu.js","three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.webgpu.js","three/tsl":"https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.tsl.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1508,7 +1508,7 @@ async function initStage(){
   const jumbo=new THREE.Group();jumbo.position.y=10.8;g.add(jumbo);const JW=6.4,JH=3.6;
   jumbo.add(new THREE.Mesh(new THREE.BoxGeometry(JW+.5,JH+.5,JW+.5),new THREE.MeshStandardMaterial({color:0x07090f,metalness:.7,roughness:.4})));
   for(const y of [JH/2+.25,-JH/2-.25]){const e=new THREE.Mesh(new THREE.BoxGeometry(JW+.56,.06,JW+.56),new THREE.MeshBasicMaterial({color:new THREE.Color(.4,2,3.2),toneMapped:false}));e.position.y=y;jumbo.add(e)}
-  const cam2=new THREE.PerspectiveCamera(42,16/9,.1,300),useJ=Q.get('jumbo')!=='0';let rt=null,screens=new THREE.Group();jumbo.add(screens);
+  const cam2=new THREE.PerspectiveCamera(42,16/9,.1,300),useJ=Q.get('jumbo')!=='0';cam2.layers.enable(1);if(window.__wow)window.__wow.cam2=cam2;/* v10.7: the crowd lives on layer 1 (kept out of the floor mirror); the jumbotron must still see it */let rt=null,screens=new THREE.Group();jumbo.add(screens);
   if(useJ){rt=new THREE.RenderTarget(640,360,{type:THREE.HalfFloatType});const sm=new THREE.MeshBasicNodeMaterial({toneMapped:false});const pu=uv(),cell=fract(pu.mul(T.vec2(320,180))),mask=smoothstep(0,.18,cell.x).mul(smoothstep(1,.82,cell.x)).mul(smoothstep(0,.2,cell.y)).mul(smoothstep(1,.8,cell.y));
    sm.colorNode=texture(rt.texture,pu).rgb.mul(mask.mul(.55).add(.6)).mul(1.25).add(vec3(.01,.015,.03));
    for(let i=0;i<4;i++){const s=new THREE.Mesh(new THREE.PlaneGeometry(JW,JH),sm);const a=i*Math.PI/2;s.position.set(Math.sin(a)*(JW/2+.26),0,Math.cos(a)*(JW/2+.26));s.rotation.y=a;screens.add(s)}cap('jumbo','ok','Jumbotron: live RT camera');V.jm=sm}ATLAS.labInit({THREE,T,scene,jumboMat:V.jm||null});
@@ -1625,7 +1625,7 @@ async function initStage(){
     const onFloor=F.aim.y<.5;F.pool.visible=onFloor;if(onFloor){const d=F.grp.position.distanceTo(F.aim);F.pool.position.set(F.aim.x,.016+i*.0001,F.aim.z);F.pool.scale.setScalar(d*1.25/BL*1.1);F.pool.material.color.copy(HC).multiplyScalar(.5*pulse)}}
    for(const S of spots){S.s.target.position.copy(S.f.aim);S.s.color.copy(S.f.col.value);S.s.intensity=(S.f.aim.y<.5?5:1)*pulse}
    for(const m of neonMs)m.emissiveIntensity=2.2+aBeat.value*3+(dropT>0?2:0);
-   if(rt&&(jf++%5===0))/* v10.3 */{const o=V.focus&&objs.get(V.focus),B=movingBody(),tg=B?B.m.position:o?o.m.position:tmpA.set(0,.6,0),a=t*.3;cam2.position.set(tg.x+Math.cos(a)*5,tg.y+1.8,tg.z+Math.sin(a)*5);cam2.lookAt(tg);
+   if(rt&&(jf++%5===0))/* v10.3 */{const o=V.focus&&objs.get(V.focus),B=movingBody(),tg=B?B.m.position:o?o.m.position:tmpA.set(0,.6,0),a=t*.3;if(V.crowdMode!=='off'&&t%16>11){/* v10.7 FAN CAM: the jumbotron cuts to a cheering section for 5 s of every 16 */const fa=Math.floor(t/16)*2.399+.6,fs=Math.sin(t*.35)*.08;cam2.position.set(Math.cos(fa+fs)*(A0-3),3.2,Math.sin(fa+fs)*(B0-3));cam2.lookAt(Math.cos(fa)*(A0+5),5.6,Math.sin(fa)*(B0+5));V.fanCam=true}else{V.fanCam=false;cam2.position.set(tg.x+Math.cos(a)*5,tg.y+1.8,tg.z+Math.sin(a)*5);cam2.lookAt(tg)}
     screens.visible=false;renderer.setRenderTarget(rt);renderer.render(scene,cam2);renderer.setRenderTarget(null);screens.visible=true}};
   /* ======================= v8 · STADIUM: match, goals, stunts, confetti, pyro, crowd animation ======================= */
   const aCheer=un(0),aWave=un(.35);
