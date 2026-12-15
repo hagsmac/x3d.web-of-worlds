@@ -289,7 +289,7 @@ function parseX3D(text){
   if(!nodes.length) throw new Error('No Transform/Shape objects found.');
   const out=[]; const warns=[];
   for(const t of nodes){
-    const id=t.getAttribute('DEF')||('o'+(out.length+1));
+    const rawId=t.getAttribute('DEF')||''; const id=/^[A-Za-z_][\w-]{0,31}$/.test(rawId)?rawId:('o'+(out.length+1)); if(rawId&&id!==rawId) warns.push('DEF "'+rawId.slice(0,20)+'" is not a plain identifier; renamed '+id);
     const tr=(t.getAttribute('translation')||'0 0 0').trim().split(/\s+/).map(Number);
     const rot=(t.getAttribute('rotation')||'0 1 0 0').trim().split(/\s+/).map(Number);
     const mat=t.querySelector('Material');
@@ -318,8 +318,24 @@ function commit(op,source){
   if(op.src==='local'){ sendToPeer(op); if(bc) bc.postMessage(op); }
   logTo(x3dLog,`op #${op.seq} ${op.type} ${op.target||''} (${op.src})`);
 }
+const ID_RE=/^[A-Za-z_][\w-]{0,31}$/, TYPES=new Set(['Box','Sphere','Cone','Cylinder']);
+const num=(v,a,b,d)=>Number.isFinite(+v)?clamp(+v,a,b):d;
+function sanitizeObj(o,i){
+  if(!o||typeof o!=='object'||!TYPES.has(o.type)) return null;
+  const v3=(a,lo,hi,d)=>Array.isArray(a)&&a.length===3?a.map(x=>num(x,lo,hi,d)):[d,d,d];
+  return {id:ID_RE.test(o.id)?o.id:'o'+(i+1),type:o.type,radius:num(o.radius,0.1,3,0.5),height:num(o.height,0.2,4,1),
+    size:v3(o.size,0.1,5,1),color:v3(o.color,0,1,0.8),pos:v3(o.pos,-12,12,0),rotY:num(o.rotY,-1e3,1e3,0),spin:num(o.spin,-1,1,0.2),phase:num(o.phase,0,100,0)};
+}
 function applyOp(op,source){
-  if(!op||!op.type) return;
+  if(!op||typeof op!=='object'||!op.type) return;
+  if(source!=='local'){ /* v11.1: ops from other tabs/peers are untrusted */
+    if(op.target!=null&&!ID_RE.test(op.target)) return;
+    if(op.type==='replace'){ if(!Array.isArray(op.objects)||op.objects.length>64) return; op={type:'replace',objects:op.objects.map(sanitizeObj).filter(Boolean)}; if(!op.objects.length) return; }
+    else if(op.type==='move') op={type:'move',target:op.target,dx:num(op.dx,-2,2,0)};
+    else if(op.type==='spin') op={type:'spin',target:op.target,d:num(op.d,-1,1,0)};
+    else if(op.type==='color'){ if(!Array.isArray(op.color)||op.color.length!==3) return; op={type:'color',target:op.target,color:op.color.map(c=>num(c,0,1,0.8))}; }
+    else if(op.type!=='select') return;
+  }
   if(op.type==='replace'){ objects=op.objects; rebuildMeshes(); syncEditor(false); refreshList(); }
   else if(op.type==='move'){ const o=objects.find(x=>x.id===op.target); if(o){ o.pos[0]=clamp(o.pos[0]+op.dx,-12,12); syncEditor(false);} }
   else if(op.type==='spin'){ const o=objects.find(x=>x.id===op.target); if(o){ o.spin=clamp(o.spin+op.d,-1,1); syncEditor(false);} }
@@ -350,7 +366,10 @@ function refreshList(){
   const el=$('#objList'); el.innerHTML='';
   for(const o of objects){
     const d=document.createElement('div'); d.className='obj'+(o.id===selectedId?' on':'');
-    d.innerHTML=`<span class="c" style="background:rgb(${o.color.map(c=>Math.round(c*255)).join(',')})"></span><b>${o.id}</b><span>${o.type}</span><span class="t">${o.pos.map(v=>v.toFixed(1)).join(', ')}</span>`;
+    const sw=document.createElement('span'); sw.className='c'; sw.style.background=`rgb(${o.color.map(c=>Math.round(clamp(+c||0,0,1)*255)).join(',')})`;
+    const b=document.createElement('b'); b.textContent=o.id; const ty=document.createElement('span'); ty.textContent=o.type;
+    const t=document.createElement('span'); t.className='t'; t.textContent=o.pos.map(v=>(+v).toFixed(1)).join(', ');
+    d.append(sw,b,ty,t); /* v11.1: textContent only: ids can come from other tabs/peers */
     d.addEventListener('click',()=>select(o.id,true)); el.appendChild(d);
   }
   updateSelPanel();
