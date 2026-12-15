@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#04060c">
-<title>Spatial Agent Studio · WebGPU — Web of Worlds arena (v10.7)</title>
+<title>Spatial Agent Studio · WebGPU — Web of Worlds arena (v10.8)</title>
 <meta name="claude:search" content="A full-screen WebGPU stadium where an on-device agent edits an X3D 4.0 document, with physics, crowd, light show and a portal tour through X3D worlds. Its shader atlas shows the exact compile route this browser takes (WGSL through Tint, Naga or WebKit, or GLSL through ANGLE), and version 10 adds a live shader lab: type a WGSL or GLSL function, the browser compiler checks it with errors by line, and it plays on the jumbotron and a sky dome. Also frame pacing, pipeline warm-up and a GPU bandwidth sweep. Like a compiler explorer inside a broadcast control room.">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.webgpu.js","three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.webgpu.js","three/tsl":"https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.tsl.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -805,7 +805,7 @@ async function initNN(){try{if(!navigator.ml)throw Error('navigator.ml absent');
  const pr=await run(new Float32Array(NV));if(!pr||pr.length!==K||!isFinite(pr[0]))throw Error('probe output invalid');NN={run,path};cap('nn','ok','WebNN: '+path)}catch(e){cap('nn','fb','WebNN: JS fallback',String(e.message||e))}}
 function jsSoftmax(x){const z=new Array(K).fill(0);x.forEach((v,i)=>{if(v)z[IDX[i]]+=4});const m=Math.max(...z),ex=z.map(v=>Math.exp(v-m)),s=ex.reduce((a,b)=>a+b);return ex.map(v=>v/s)}
 const gate=()=>+$('gate').value/100;
-function probs(p,k){$('probs').innerHTML=SH.map((n,i)=>`<div class="pr${i===k?' top':''} gate" style="--g:${gate()*100}%"><span>${n}</span><i><b style="--w:${(p[i]*100).toFixed(1)}%"></b></i><output>${(p[i]*100).toFixed(0)}%</output></div>`).join('')}
+function probs(p,k){const box=$('probs');if(box.children.length===SH.length){[...box.children].forEach((row,i)=>{row.classList.toggle('top',i===k);row.style.setProperty('--g',gate()*100+'%');row.querySelector('b').style.setProperty('--w',(p[i]*100).toFixed(1)+'%');row.querySelector('output').textContent=(p[i]*100).toFixed(0)+'%'});return}/* v10.8: in-place so bars glide */box.innerHTML=SH.map((n,i)=>`<div class="pr${i===k?' top':''} gate" style="--g:${gate()*100}%"><span>${n}</span><i><b style="--w:${(p[i]*100).toFixed(1)}%"></b></i><output>${(p[i]*100).toFixed(0)}%</output></div>`).join('')}
 async function route(txt){const t0=performance.now(),toks=txt.toLowerCase().match(/[a-z]+/g)||[],x=new Float32Array(NV);toks.forEach(w=>{const i=VOC.indexOf(w);if(i>=0)x[i]=1});
  let p=null,be='JS';if(NN){try{p=[...await NN.run(x)];be='WebNN'}catch(e){p=null}}if(!p)p=jsSoftmax(x);
  const k=p.indexOf(Math.max(...p)),conf=p[k],ms=performance.now()-t0;total++;rms.push(ms);if(rms.length>200)rms.shift();probs(p,k);
@@ -836,7 +836,12 @@ function trace(r){const el=document.createElement('div'),fail=r.res&&!r.res.ok;e
 function wowHTML(w){return `<div class="wow"><b>${w[0]}</b> ${esc(w[1])} <i>⇢ ${esc(w[2])}</i></div>`}
 function diffHTML(df){if(!df||(!df.add.length&&!df.del.length))return'';const cut=l=>esc(l.trim().length>92?l.trim().slice(0,90)+'…':l.trim()),max=7,all=[...df.del.map(l=>'<s>− '+cut(l)+'</s>'),...df.add.map(l=>'<ins>+ '+cut(l)+'</ins>')];
  return `<div class="dx"><em>X3D diff · +${df.add.length} −${df.del.length} lines</em>${all.slice(0,max).join('')}${all.length>max?`<em>… ${all.length-max} more</em>`:''}</div>`}
-function uiTrace(name,res){const el=document.createElement('div');el.className='tr '+(res.ok?'':'err');el.innerHTML=`<q>${esc(name)}</q><div class="m">${esc(res.ok?'direct call → '+res.result:'rejected: '+res.error)} · ${new Date().toLocaleTimeString()}</div>${res.ok&&res.diff?diffHTML(res.diff):''}`;push(el)}
+/* v10.8: autopilot and hotkeys call tools directly; their phrase still goes through the router's classifier so the bars show what it would have decided */
+const PHR={cannon:'fire the cannon blast at the goal with a chase shot',vortex:'vortex tornado pile up with a drone hum',wave:'wave party celebrate the crowd lights',explode:'explode boom kaboom with a glitch bloom',rain:'rain balls pile with a slow zoom',crates:'drop crates pile and paint them',tower:'tower stack jenga topple',wrecking:'wrecking ball topple the tower',confetti:'confetti pyro fireworks with arena music',dominoes:'dominoes topple domino pile',balls:'drop balls pile bounce',horn:'goal horn celebrate',organ:'organ party celebrate with music melody',siren:'siren horn goal',buzzer:'buzzer horn goal'};
+let lastCls=0;
+async function classify(txt){const toks=txt.toLowerCase().match(/[a-z]+/g)||[],x=new Float32Array(NV);toks.forEach(w=>{const i=VOC.indexOf(w);if(i>=0)x[i]=1});
+ let pr=null;if(NN){try{pr=[...await NN.run(x)]}catch(e){pr=null}}if(!pr)pr=jsSoftmax(x);probs(pr,pr.indexOf(Math.max(...pr)));const me=lastCls=performance.now();setTimeout(()=>{if(lastCls===me)probs(new Array(K).fill(1/K),-1)},5000);/* relax to the prior so the next decision is visible */return pr}
+function uiTrace(name,res){const _m=/^(autopilot|key): (?:spawn )?(\w+)/.exec(name);if(_m&&PHR[_m[2]])classify(PHR[_m[2]]).catch(()=>{});const el=document.createElement('div');el.className='tr '+(res.ok?'':'err');el.innerHTML=`<q>${esc(name)}</q><div class="m">${esc(res.ok?'direct call → '+res.result:'rejected: '+res.error)} · ${new Date().toLocaleTimeString()}</div>${res.ok&&res.diff?diffHTML(res.diff):''}`;push(el)}
 
 /* ---------- Peer B minimap ---------- */
 const nums=s=>s.trim().split(/\s+/).map(Number);

@@ -5,7 +5,7 @@ X3D 4.0 demos for the web: a calm studio, a full WebGPU arena, and a live transp
 | Page | What it is |
 |---|---|
 | [`index.html`](index.html) | **Studio v11 · Calm.** The X3D document is the single source of truth; edits replicate over a WebRTC DataChannel and BroadcastChannel. The rim colours come from a tiny MLP that runs on WebNN if the browser has it, else on a WebGPU compute shader, else on the CPU, checked against the CPU result. Press **C** to split the screen with the Comms lab. |
-| [`studio-v10-cleaned.html`](studio-v10-cleaned.html) | **Arena · WebGPU (v10.7).** three.js r171 WebGPU arena: crisp planar reflections, GTAO, bloom, Rapier physics, a director camera with arena-wide establishing and crowd shots, a jumbotron that cuts to a live FAN CAM, a synthesized 124 bpm track with a harmonic pad and lead melody, and a deliberately unhinged PA announcer. |
+| [`studio-v10-cleaned.html`](studio-v10-cleaned.html) | **Arena · WebGPU (v10.8).** three.js r171 WebGPU arena: crisp planar reflections, GTAO, bloom, Rapier physics, a director camera with arena-wide establishing and crowd shots, a jumbotron that cuts to a live FAN CAM, a synthesized 124 bpm track with a harmonic pad and lead melody, and a deliberately unhinged PA announcer. |
 | [`comms.html`](comms.html) | **Comms lab.** Bidirectional WebRTC (two real peers in the page, reliable and unreliable channels) and WebTransport (datagrams, streams, server push, cross-tab relay), every message drawn and timed. |
 
 ## Arena keys
