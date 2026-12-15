@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#04060c">
-<title>Spatial Agent Studio · WebGPU — Web of Worlds arena (v10.8)</title>
+<title>Spatial Agent Studio · WebGPU — Web of Worlds arena (v10.9)</title>
 <meta name="claude:search" content="A full-screen WebGPU stadium where an on-device agent edits an X3D 4.0 document, with physics, crowd, light show and a portal tour through X3D worlds. Its shader atlas shows the exact compile route this browser takes (WGSL through Tint, Naga or WebKit, or GLSL through ANGLE), and version 10 adds a live shader lab: type a WGSL or GLSL function, the browser compiler checks it with errors by line, and it plays on the jumbotron and a sky dome. Also frame pacing, pipeline warm-up and a GPU bandwidth sweep. Like a compiler explorer inside a broadcast control room.">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.webgpu.js","three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.webgpu.js","three/tsl":"https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.tsl.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -63,6 +63,7 @@ body.clean .chrome:not(.keep){opacity:0;pointer-events:none}
 .pr i b{position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--ac);box-shadow:0 0 10px var(--ac);transition:width .35s}
 .pr.top{color:#fff}.pr.gate i:after{content:'';position:absolute;top:-3px;bottom:-3px;left:var(--g);width:1px;background:var(--warn)}
 .pr output{text-align:right}
+.rsrc{margin-top:7px;font:11px/1.4 'JetBrains Mono',ui-monospace,monospace;color:var(--mut);min-height:2.8em}.rsrc b{color:var(--ac);text-transform:uppercase;letter-spacing:.08em;font-weight:600}.rsrc q{color:#e6edf7}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 .tile{border:1px solid var(--line);border-radius:9px;padding:6px 8px;background:rgba(255,255,255,.02)}
 .tile b{display:block;font:600 13px 'JetBrains Mono';color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -252,7 +253,7 @@ table.sw td b{color:var(--ac)}
 <aside class="chrome panel glass l" id="pLeft">
  <div class="ph"><h2>Router</h2><small id="rModel">–</small></div>
  <div class="ctl"><label for="gate">Confidence gate</label><output id="gateV">60%</output><input id="gate" type="range" min="30" max="95" step="5" value="60"><small>Below it, a command would go to a cloud model. The cost lever.</small></div>
- <div class="probs" id="probs"></div>
+ <div class="probs" id="probs"></div><div class="rsrc" id="rSrc">Waiting for a command. Autopilot, hotkeys and the PA are routed too (the action itself runs once).</div>
  <div class="sep"></div>
  <div class="ph"><h2>Telemetry</h2><small id="wireKind">–</small></div>
  <div class="tiles">
@@ -788,7 +789,7 @@ underOn:new URLSearchParams(location.search).get('under')!=='0',
   for(const [type,g,dt] of [['triangle',.11,0],['sawtooth',.035,6]]){const o=new OscillatorNode(c,{type,frequency:f,detune:dt}),lp=new BiquadFilterNode(c,{type:'lowpass',frequency:3800,Q:2}),e=new GainNode(c,{gain:0});o.connect(lp).connect(e).connect(U.lead);
    lp.frequency.setValueAtTime(3800,t);lp.frequency.exponentialRampToValueAtTime(700,t+dur);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+.006);e.gain.exponentialRampToValueAtTime(.0008,t+dur);o.start(t);o.stop(t+dur+.05)}}},
  /* PA announcer: Web Speech API (it cannot be routed through Web Audio, so it ducks the music and crowd instead); captions always show */
- say(txt,prio=1){if(!txt)return;const now=performance.now();if(prio<1&&now-this.lastSay<4500)return;if(prio<2&&this.speaking&&now-this.lastSay<2500)return;this.lastSay=now;
+ say(txt,prio=1){if(!txt)return;{const at=performance.now();setTimeout(()=>{if(typeof classify==='function'&&lastCls<at+1500&&(txt.toLowerCase().match(/[a-z]+/g)||[]).some(w=>VOC.includes(w)))classify(txt,'PA').catch(()=>{})},2200)}/* v10.9 */const now=performance.now();if(prio<1&&now-this.lastSay<4500)return;if(prio<2&&this.speaking&&now-this.lastSay<2500)return;this.lastSay=now;
   const pa=$('pa');pa.querySelector('span').textContent=txt;pa.classList.add('on');clearTimeout(this.paT);this.paT=setTimeout(()=>pa.classList.remove('on'),Math.max(3500,txt.length*75));
   const S=window.speechSynthesis;if(!S||!this.ann||!SND.on)return;try{if(prio>=2)S.cancel();const u=new SpeechSynthesisUtterance(txt),vs=S.getVoices(),v=vs.find(v=>/en[-_](GB|US)/i.test(v.lang)&&/male|daniel|david|guy|george/i.test(v.name)&&!/female/i.test(v.name))||vs.find(v=>/^en/i.test(v.lang));if(v)u.voice=v;const hype=(txt.match(/!/g)||[]).length;u.pitch=Math.min(1.05,.74+hype*.07);u.rate=Math.min(1.22,1.05+hype*.04);/* v10.6: more ! = more hype */u.volume=.95;u.onstart=()=>this.speaking=true;u.onend=u.onerror=()=>this.speaking=false;S.speak(u)}catch(e){}}};
 
@@ -837,11 +838,24 @@ function wowHTML(w){return `<div class="wow"><b>${w[0]}</b> ${esc(w[1])} <i>⇢ 
 function diffHTML(df){if(!df||(!df.add.length&&!df.del.length))return'';const cut=l=>esc(l.trim().length>92?l.trim().slice(0,90)+'…':l.trim()),max=7,all=[...df.del.map(l=>'<s>− '+cut(l)+'</s>'),...df.add.map(l=>'<ins>+ '+cut(l)+'</ins>')];
  return `<div class="dx"><em>X3D diff · +${df.add.length} −${df.del.length} lines</em>${all.slice(0,max).join('')}${all.length>max?`<em>… ${all.length-max} more</em>`:''}</div>`}
 /* v10.8: autopilot and hotkeys call tools directly; their phrase still goes through the router's classifier so the bars show what it would have decided */
-const PHR={cannon:'fire the cannon blast at the goal with a chase shot',vortex:'vortex tornado pile up with a drone hum',wave:'wave party celebrate the crowd lights',explode:'explode boom kaboom with a glitch bloom',rain:'rain balls pile with a slow zoom',crates:'drop crates pile and paint them',tower:'tower stack jenga topple',wrecking:'wrecking ball topple the tower',confetti:'confetti pyro fireworks with arena music',dominoes:'dominoes topple domino pile',balls:'drop balls pile bounce',horn:'goal horn celebrate',organ:'organ party celebrate with music melody',siren:'siren horn goal',buzzer:'buzzer horn goal'};
+const PHR={/* v10.9: several phrasings per action; some are ambiguous on purpose, so the real classifier splits */
+ cannon:['fire the cannon blast at the goal','cannon boom with a chase shot','fire the cannon, zoom the camera, glitch fx','cannon and a crane shot'],
+ vortex:['vortex tornado pile','spawn a tornado with a drone hum','vortex, sweep the lights, bloom fx, slow camera','tornado and play a chime note'],
+ wave:['wave party celebrate','the crowd does the wave','wave with crowd lights and a choir melody','crowd wave, fan the lights, wide shot'],
+ explode:['explode boom kaboom','boom with a glitch bloom','explode everything, shake the camera, crt fx, siren sound','kaboom and turn the lights dim'],
+ rain:['rain balls pile','rain balls with a slow zoom','rain, play a pluck melody','rain balls, paint them, spin them'],
+ crates:['drop crates pile','drop crates and paint them','crates and an arp bass track'],
+ tower:['tower stack jenga topple','tower with a dolly shot','stack a tower, focus the lights'],
+ wrecking:['wrecking ball topple the tower','wrecking ball, fpv camera','wrecking ball with thermal fx'],
+ confetti:['confetti pyro fireworks','confetti with arena music','confetti party, sweep the lights, bloom','fireworks, arena chord, crane shot, bright lights'],
+ dominoes:['dominoes topple domino pile','dominoes with a slow zoom'],balls:['drop balls pile bounce','balls and a chime note'],
+ horn:['goal horn celebrate','horn and a drone sound'],organ:['organ party celebrate','organ with music melody','play the organ, choir, chord'],siren:['siren horn goal','siren with lights flash'],buzzer:['buzzer horn goal','buzzer sound tone']};
+const pickP=k=>{const L=PHR[k];return L[Math.random()*L.length|0]};
 let lastCls=0;
-async function classify(txt){const toks=txt.toLowerCase().match(/[a-z]+/g)||[],x=new Float32Array(NV);toks.forEach(w=>{const i=VOC.indexOf(w);if(i>=0)x[i]=1});
- let pr=null;if(NN){try{pr=[...await NN.run(x)]}catch(e){pr=null}}if(!pr)pr=jsSoftmax(x);probs(pr,pr.indexOf(Math.max(...pr)));const me=lastCls=performance.now();setTimeout(()=>{if(lastCls===me)probs(new Array(K).fill(1/K),-1)},5000);/* relax to the prior so the next decision is visible */return pr}
-function uiTrace(name,res){const _m=/^(autopilot|key): (?:spawn )?(\w+)/.exec(name);if(_m&&PHR[_m[2]])classify(PHR[_m[2]]).catch(()=>{});const el=document.createElement('div');el.className='tr '+(res.ok?'':'err');el.innerHTML=`<q>${esc(name)}</q><div class="m">${esc(res.ok?'direct call → '+res.result:'rejected: '+res.error)} · ${new Date().toLocaleTimeString()}</div>${res.ok&&res.diff?diffHTML(res.diff):''}`;push(el)}
+async function classify(txt,src='autopilot'){const toks=txt.toLowerCase().match(/[a-z]+/g)||[],x=new Float32Array(NV);toks.forEach(w=>{const i=VOC.indexOf(w);if(i>=0)x[i]=1});
+ let pr=null;if(NN){try{pr=[...await NN.run(x)]}catch(e){pr=null}}if(!pr)pr=jsSoftmax(x);const kk=pr.indexOf(Math.max(...pr));probs(pr,kk);const me=lastCls=performance.now();const cap=$('rSrc');if(cap){const hits=toks.filter(w=>VOC.includes(w)).length;cap.innerHTML='';const b=document.createElement('b');b.textContent=src;const q=document.createElement('q');q.textContent=txt;const sm=document.createElement('span');sm.textContent=` → ${SH[kk]} ${(pr[kk]*100).toFixed(0)}% · ${hits} known word${hits===1?'':'s'}${pr[kk]<gate()?' · below gate, would escalate':''}`;cap.append(b,' ',q,sm)}
+ setTimeout(()=>{if(lastCls===me)probs(pr.map(v=>v*.5+.5/K),kk)},5000);setTimeout(()=>{if(lastCls===me)probs(new Array(K).fill(1/K),-1)},9000);/* v10.9: relax in two steps */return pr}
+function uiTrace(name,res){const _m=/^(autopilot|key): (?:spawn )?(\w+)/.exec(name);if(_m&&PHR[_m[2]])classify(pickP(_m[2]),_m[1]).catch(()=>{});const el=document.createElement('div');el.className='tr '+(res.ok?'':'err');el.innerHTML=`<q>${esc(name)}</q><div class="m">${esc(res.ok?'direct call → '+res.result:'rejected: '+res.error)} · ${new Date().toLocaleTimeString()}</div>${res.ok&&res.diff?diffHTML(res.diff):''}`;push(el)}
 
 /* ---------- Peer B minimap ---------- */
 const nums=s=>s.trim().split(/\s+/).map(Number);
@@ -1667,10 +1681,10 @@ async function initStage(){
   for(let i=0;i<NPY;i++){pp.push({p:new THREE.Vector3(),v:new THREE.Vector3(),life:0,max:1});pyro.setMatrixAt(i,cm4.makeScale(0,0,0));pyro.setColorAt(i,new THREE.Color(3,1.2,.3))}g.add(pyro);let pyroT=0,pyI=0;
   const JETS=[[-1,-1],[-1,1],[1,-1],[1,1]].map(([a,b])=>new THREE.Vector3(a*13.5,0,b*8.5));
   const celebrate=(side=0)=>{for(const s of side?[side]:[-1,1])confBurst(new THREE.Vector3(s*(GX-.5),2.6,0),new THREE.Vector3(-s,1.25,0),side?700:450);pyroT=2.2;aCheer.value=1;cheerT=6;drop(1.1);for(const G of goals)G.pl.intensity=0;return'confetti and pyro'};
-  let cheerT=0,waveT=0,vortexT=0,vortexC=new THREE.Vector3();
+  let cheerT=0,waveT=0,vortexT=0,vortexC=new THREE.Vector3();const vortHC=new THREE.Color();
   /* vortex funnel: 420 specks spiralling up a cone */
-  const NV=420,vort=new THREE.InstancedMesh(new THREE.BoxGeometry(.05,.05,.05),new THREE.MeshBasicMaterial({color:new THREE.Color(1.4,2.2,3.2),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}),NV),vd=[];vort.frustumCulled=false;vort.visible=false;
-  for(let i=0;i<NV;i++)vd.push({a:Math.random()*6.28,h:Math.random()*9,s:.8+Math.random()*1.6});g.add(vort);
+  const NV=420,vort=new THREE.InstancedMesh(new THREE.BoxGeometry(.05,.05,.05),new THREE.MeshBasicMaterial({color:new THREE.Color(2.6,2.6,2.6),/* v10.9: white HDR base × per-instance rainbow */transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}),NV),vd=[];vort.frustumCulled=false;vort.visible=false;
+  for(let i=0;i<NV;i++){vd.push({a:Math.random()*6.28,h:Math.random()*9,s:.8+Math.random()*1.6});vort.setColorAt(i,vortHC.setHSL(i/NV,1,.55))}g.add(vort);/* instanceColor exists before first compile */
   /* wrecking ball: a chrome sphere on a Rapier spherical joint, hung from a point above the action */
   let WB=null;const chain=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1,8),new THREE.MeshStandardMaterial({color:0x99a0aa,metalness:1,roughness:.3}));chain.visible=false;g.add(chain);
   const wrecking=()=>{if(!PH.world)throw Error('the wrecking ball needs Rapier');if(WB)return'already swinging';const R=PH.R,c=interest(I).clone(),L=10.5,a=Math.random()*6.28,anc=new THREE.Vector3(c.x,13.2,c.z),bp=anc.clone().add(new THREE.Vector3(Math.cos(a)*L*.87,-L*.5,Math.sin(a)*L*.87));
@@ -1709,7 +1723,7 @@ async function initStage(){
     pyro.userData.live=live>0;pyro.instanceMatrix.needsUpdate=true;pyro.instanceColor.needsUpdate=true;for(const G of goals)if(!G.flash)G.pl.intensity=pyroT>0?30+Math.random()*30:G.pl.intensity}
    if(vortexT>0){vortexT-=dt;const k=Math.min(1,vortexT/1.2,(6.5-vortexT)/.8);for(const B of PH.bodies.values()){const dx=B.m.position.x-vortexC.x,dz=B.m.position.z-vortexC.z,r=Math.hypot(dx,dz);if(r>10||r<.01)continue;const f=(1-r/10)*k,y=B.m.position.y,F=[(-dz/r*16-dx/r*7)*f,(y<7?13:2)*f,(dx/r*16-dz/r*7)*f];
      if(B.rb){const m=B.rb.mass();B.rb.applyImpulse({x:F[0]*m*dt,y:F[1]*m*dt,z:F[2]*m*dt},true)}else B.v.add(cv3.set(F[0]*dt,F[1]*dt,F[2]*dt))}
-    for(let i=0;i<NV;i++){const d=vd[i];d.h+=dt*d.s*1.6;if(d.h>9)d.h=0;const r=.4+d.h*.55;d.a+=dt*(5/r)*d.s;cm4.makeTranslation(vortexC.x+Math.cos(d.a)*r,d.h,vortexC.z+Math.sin(d.a)*r);vort.setMatrixAt(i,cm4)}vort.instanceMatrix.needsUpdate=true;vort.material.opacity=k*.9;if(vortexT<=0)vort.visible=false}
+    for(let i=0;i<NV;i++){const d=vd[i];d.h+=dt*d.s*1.6;if(d.h>9)d.h=0;const r=.4+d.h*.55;d.a+=dt*(5/r)*d.s;cm4.makeTranslation(vortexC.x+Math.cos(d.a)*r,d.h,vortexC.z+Math.sin(d.a)*r);vort.setMatrixAt(i,cm4);vortHC.setHSL((d.h/9*.85+d.a/6.2832*.15+performance.now()*.00012)%1,1,.55);vort.setColorAt(i,vortHC)}vort.instanceMatrix.needsUpdate=true;if(vort.instanceColor)vort.instanceColor.needsUpdate=true;vort.material.opacity=k*.9;if(vortexT<=0)vort.visible=false}
    if(WB){WB.t-=dt;const p=WB.rb.translation();WB.m.position.set(p.x,p.y,p.z);const q=WB.rb.rotation();WB.m.quaternion.set(q.x,q.y,q.z,q.w);const d=cv3.set(p.x,p.y,p.z).sub(WB.anc),L=d.length();chain.position.copy(WB.anc).addScaledVector(d,.5);chain.quaternion.setFromUnitVectors(tmpB.set(0,1,0),d.normalize());chain.scale.set(1,L-1.1,1);if(WB.t<=0)killWB()}
    if(MATCH.auto&&now-MATCH.lastUser>20000&&now>MATCH.nextAuto&&!(V.tour&&V.tour.on)){MATCH.nextAuto=now+9000+Math.random()*6000;const nb=PH.bodies.size,opts=['cannon','cannon','vortex','wave',nb>25?'explode':'rain',nb<120?'crates':'cannon',PH.world&&!WB?'wrecking':'cannon',nb<100?'tower':'confetti'],k=opts[Math.random()*opts.length|0];
     let r;if(k==='explode')r=call('explode',{},'auto');else if(k==='rain'||k==='crates'||k==='tower')r=call('spawn',{kind:k},'auto');else r=call('stunt',{kind:k},'auto');uiTrace('autopilot: '+k,r)}};
